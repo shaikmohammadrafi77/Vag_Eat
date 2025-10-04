@@ -1,1 +1,1281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>🐛 E-Bug-Tracker-AI | Intelligent Bug Management System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --success: #2ecc71;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+        }
 
+        /* Splash Screen Styles */
+        #splash-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 1s ease-out;
+        }
+
+        .splash-content {
+            text-align: center;
+            color: white;
+        }
+
+        .splash-logo {
+            font-size: 120px;
+            margin-bottom: 20px;
+            animation: bounce 2s infinite;
+        }
+
+        .splash-title {
+            font-size: 3.5rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .splash-subtitle {
+            font-size: 1.5rem;
+            opacity: 0.9;
+            margin-bottom: 30px;
+        }
+
+        .loading-bar {
+            width: 200px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 2px;
+            margin: 0 auto;
+            overflow: hidden;
+        }
+
+        .loading-progress {
+            width: 100%;
+            height: 100%;
+            background: white;
+            animation: loading 5s linear;
+            transform-origin: left;
+        }
+
+        @keyframes loading {
+            0% { transform: scaleX(0); }
+            100% { transform: scaleX(1); }
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+            position: relative;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Enhanced Watermark Background */
+        .watermark-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+            opacity: 0.08;
+        }
+
+        .watermark-logo {
+            position: absolute;
+            font-size: 140px;
+            font-weight: 900;
+            white-space: nowrap;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+            transform: rotate(-30deg);
+        }
+
+        .watermark-text {
+            position: absolute;
+            font-size: 120px;
+            font-weight: 800;
+            white-space: nowrap;
+            opacity: 0.8;
+        }
+
+        .watermark-bug {
+            position: absolute;
+            font-size: 180px;
+            opacity: 0.1;
+        }
+
+        .watermark-1 { top: 8%; left: 3%; transform: rotate(-25deg); color: #e74c3c; font-size: 130px; }
+        .watermark-2 { top: 32%; left: 68%; transform: rotate(18deg); color: #3498db; font-size: 125px; }
+        .watermark-3 { top: 62%; left: 5%; transform: rotate(-12deg); color: #2ecc71; font-size: 145px; }
+        .watermark-4 { top: 18%; left: 78%; transform: rotate(22deg); color: #f39c12; font-size: 115px; }
+        .watermark-5 { top: 58%; left: 72%; transform: rotate(28deg); color: #9b59b6; font-size: 135px; }
+        .watermark-6 { top: 78%; left: 35%; transform: rotate(-18deg); color: #1abc9c; font-size: 128px; }
+        .watermark-7 { top: 42%; left: 22%; transform: rotate(8deg); color: #e67e22; font-size: 140px; }
+        .watermark-8 { top: 15%; left: 45%; font-size: 160px; color: #e74c3c; transform: rotate(5deg); }
+        .watermark-9 { top: 75%; left: 60%; font-size: 150px; color: #3498db; transform: rotate(-8deg); }
+        .watermark-10 { top: 35%; left: 55%; font-size: 170px; color: #2ecc71; transform: rotate(15deg); }
+
+        .navbar-brand { font-weight: 800; font-size: 1.8rem; color: #2c3e50 !important; }
+        .navbar-brand i { color: #e74c3c; font-size: 2rem; }
+
+        .sidebar {
+            background: linear-gradient(180deg, var(--primary) 0%, #1a252f 100%);
+            color: white;
+            height: calc(100vh - 76px);
+            position: sticky;
+            top: 76px;
+            padding-top: 20px;
+        }
+
+        .sidebar .nav-link {
+            color: rgba(255, 255, 255, 0.8);
+            padding: 14px 20px;
+            margin: 6px 0;
+            border-radius: 8px;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .sidebar .nav-link:hover,
+        .sidebar .nav-link.active {
+            background: linear-gradient(45deg, #3498db, #2980b9);
+            color: white;
+            transform: translateX(8px);
+        }
+
+        .sidebar .nav-link i { width: 28px; text-align: center; font-size: 1.2rem; }
+
+        .main-content { padding: 25px; position: relative; z-index: 1; }
+
+        .page-title { color: #2c3e50; font-weight: 800; font-size: 2.5rem; margin-bottom: 10px; }
+        .page-subtitle { color: #7f8c8d; font-size: 1.2rem; margin-bottom: 30px; }
+
+        .content-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            border: none;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s;
+            margin-bottom: 25px;
+            backdrop-filter: blur(10px);
+        }
+
+        .content-card:hover { transform: translateY(-8px); box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15); }
+
+        .stat-card { border-radius: 12px; border: none; box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1); transition: all 0.3s; height: 100%; background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%); }
+        .stat-card:hover { transform: translateY(-8px); }
+
+        .chart-container { background: rgba(255, 255, 255, 0.95); border-radius: 15px; padding: 25px; box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1); margin-bottom: 25px; height: 100%; backdrop-filter: blur(10px); }
+        .chart-title { font-weight: 700; margin-bottom: 20px; color: var(--primary); border-bottom: 3px solid var(--light); padding-bottom: 12px; font-size: 1.3rem; }
+
+        .bug-item { border-left: 5px solid var(--warning); margin-bottom: 12px; transition: all 0.3s; border-radius: 8px; }
+        .bug-item:hover { transform: translateX(8px); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1); }
+
+        .bug-high { border-left-color: var(--danger); }
+        .bug-medium { border-left-color: var(--warning); }
+        .bug-low { border-left-color: var(--success); }
+
+        .ai-badge { background: linear-gradient(45deg, #667eea, #764ba2); color: white; font-weight: 600; }
+
+        .footer { background: linear-gradient(180deg, var(--primary) 0%, #1a252f 100%); color: white; padding: 20px 0; margin-top: 40px; position: relative; z-index: 1; }
+        .info-section { background: rgba(255, 255, 255, 0.95); border-radius: 15px; padding: 30px; margin-bottom: 30px; box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1); backdrop-filter: blur(10px); }
+
+        /* Hide main content initially */
+        .main-content-area { display: none; }
+
+        /* Bug Report Modal Styles */
+        .bug-modal-header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 15px 15px 0 0; }
+        .priority-indicator { width: 12px; height: 12px; border-radius: 50%; display: inline-block; margin-right: 8px; }
+        .priority-critical { background-color: #c0392b; }
+        .priority-high { background-color: #e74c3c; }
+        .priority-medium { background-color: #f39c12; }
+        .priority-low { background-color: #2ecc71; }
+        .bug-status { padding: 6px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: 600; }
+        .status-open { background-color: #e3f2fd; color: #1976d2; }
+        .status-in-progress { background-color: #fff3e0; color: #f57c00; }
+        .status-resolved { background-color: #e8f5e9; color: #388e3c; }
+        .status-closed { background-color: #f5f5f5; color: #616161; }
+
+        /* AI Prediction Styles */
+        .ai-prediction { background: linear-gradient(45deg, #667eea, #764ba2); border-radius: 10px; padding: 15px; color: white; margin-bottom: 20px; }
+        .ai-confidence { font-size: 0.9rem; opacity: 0.9; }
+
+        /* Zero Bugs State */
+        .zero-bugs-state { text-align: center; padding: 40px 20px; }
+        .zero-bugs-icon { font-size: 80px; color: #2ecc71; margin-bottom: 20px; }
+        .clean-system-badge { background: linear-gradient(45deg, #2ecc71, #27ae60); color: white; font-weight: 600; }
+        .stat-card-success { border-left: 4px solid #2ecc71; }
+
+        /* Tab Styles */
+        .nav-tabs { border-bottom: 3px solid #e9ecef; margin-bottom: 25px; }
+        .nav-tabs .nav-link { border: none; color: #6c757d; font-weight: 600; padding: 12px 25px; border-radius: 8px 8px 0 0; transition: all 0.3s; }
+        .nav-tabs .nav-link:hover { border: none; color: var(--primary); background-color: rgba(52, 152, 219, 0.1); }
+        .nav-tabs .nav-link.active { color: var(--primary); background-color: white; border: none; border-bottom: 3px solid var(--secondary); font-weight: 700; }
+        .tab-pane { padding: 0; }
+        .tab-content > .tab-pane { display: block; height: 0; opacity: 0; visibility: hidden; margin-bottom: 20px; transition: opacity 0.3s ease; }
+        .tab-content > .active { height: auto; opacity: 1; visibility: visible; }
+
+        /* Bug List Styles */
+        .bug-list-item { border-left: 4px solid var(--warning); transition: all 0.3s; margin-bottom: 10px; }
+        .bug-list-item:hover { transform: translateX(5px); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1); }
+        .bug-list-item.critical { border-left-color: var(--danger); }
+        .bug-list-item.high { border-left-color: #e74c3c; }
+        .bug-list-item.medium { border-left-color: var(--warning); }
+        .bug-list-item.low { border-left-color: var(--success); }
+
+        /* Role-specific colors */
+        .text-purple { color: #9b59b6 !important; }
+        .text-orange { color: #e67e22 !important; }
+        .btn-outline-purple { border-color: #9b59b6; color: #9b59b6; }
+        .btn-outline-purple:hover { background-color: #9b59b6; color: white; }
+        .btn-outline-orange { border-color: #e67e22; color: #e67e22; }
+        .btn-outline-orange:hover { background-color: #e67e22; color: white; }
+    </style>
+</head>
+<body>
+    <!-- Splash Screen -->
+    <div id="splash-screen">
+        <div class="splash-content">
+            <div class="splash-logo">🐛</div>
+            <h1 class="splash-title">E-Bug-Tracker-AI</h1>
+            <p class="splash-subtitle">Intelligent Bug Management System</p>
+            <div class="loading-bar"><div class="loading-progress"></div></div>
+        </div>
+    </div>
+
+    <!-- Login Screen (Initially Hidden) -->
+    <div id="login-screen" style="display: none;">
+        <div class="login-container">
+            <div class="login-form">
+                <div class="text-center mb-4">
+                    <i class="fas fa-bug fa-3x text-primary mb-3"></i>
+                    <h2 class="login-title">E-Bug-Tracker-AI</h2>
+                    <p class="text-muted">Intelligent Bug Management System</p>
+                </div>
+
+                <div id="login-messages"></div>
+
+                <form id="loginForm">
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email Address</label>
+                        <input type="email" class="form-control" id="email" name="email" placeholder="Enter your email" required />
+                    </div>
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Password</label>
+                        <input type="password" class="form-control" id="password" name="password" placeholder="Enter your password" required />
+                    </div>
+                    <div class="mb-3">
+                        <label for="role" class="form-label">Select Role</label>
+                        <select class="form-select" id="role" name="role" required>
+                            <option value="">Choose your role</option>
+                            <option value="admin">Administrator</option>
+                            <option value="tester">Tester</option>
+                            <option value="developer">Developer</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100 py-2">
+                        <i class="fas fa-sign-in-alt me-2"></i>Login / Register
+                    </button>
+                </form>
+
+                <div class="mt-4">
+                    <h6 class="text-center">Demo Accounts:</h6>
+                    <div class="demo-accounts">
+                        <div class="demo-account"><strong>Admin:</strong> admin@example.com / admin123</div>
+                        <div class="demo-account"><strong>Tester:</strong> tester@example.com / tester123</div>
+                        <div class="demo-account"><strong>Developer:</strong> developer@example.com / dev123</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bug Report Modal -->
+    <div class="modal fade" id="bugReportModal" tabindex="-1" aria-labelledby="bugReportModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header bug-modal-header">
+                    <h5 class="modal-title" id="bugReportModalLabel">
+                        <i class="fas fa-bug me-2"></i>Report New Bug
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <!-- AI Prediction Section -->
+                    <div class="ai-prediction">
+                        <h6><i class="fas fa-robot me-2"></i>AI Prediction</h6>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <span class="priority-indicator priority-low"></span>
+                                <strong>No Active Bugs Detected</strong>
+                            </div>
+                            <span class="ai-confidence">Status: Clean</span>
+                        </div>
+                        <small class="d-block mt-2">Your system currently has 0 active bugs. Great job maintaining code quality!</small>
+                    </div>
+
+                    <form id="bugReportForm">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="bugTitle" class="form-label">Bug Title</label>
+                                <input type="text" class="form-control" id="bugTitle" placeholder="Brief description of the issue" required />
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="bugSeverity" class="form-label">Severity</label>
+                                <select class="form-select" id="bugSeverity" required>
+                                    <option value="">Select severity</option>
+                                    <option value="critical">Critical</option>
+                                    <option value="high">High</option>
+                                    <option value="medium">Medium</option>
+                                    <option value="low">Low</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="bugDescription" class="form-label">Description</label>
+                            <textarea class="form-control" id="bugDescription" rows="4" placeholder="Detailed description of the bug, steps to reproduce, expected vs actual behavior..." required></textarea>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="bugComponent" class="form-label">Affected Component</label>
+                                <select class="form-select" id="bugComponent" required>
+                                    <option value="">Select component</option>
+                                    <option value="frontend">Frontend</option>
+                                    <option value="backend">Backend</option>
+                                    <option value="database">Database</option>
+                                    <option value="api">API</option>
+                                    <option value="mobile">Mobile App</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="bugAssignee" class="form-label">Assign To</label>
+                                <select class="form-select" id="bugAssignee">
+                                    <option value="">Auto-assign (AI Recommended)</option>
+                                    <option value="dev-a">Developer A</option>
+                                    <option value="dev-b">Developer B</option>
+                                    <option value="dev-c">Developer C</option>
+                                    <option value="qa">QA Team</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="bugAttachments" class="form-label">Attachments</label>
+                            <input class="form-control" type="file" id="bugAttachments" multiple />
+                            <div class="form-text">Screenshots, logs, or other files that help describe the issue</div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" id="submitBugReport">
+                        <i class="fas fa-paper-plane me-2"></i>Submit Bug Report
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content Area -->
+    <div class="main-content-area">
+        <!-- Enhanced Watermark Overlay -->
+        <div class="watermark-container">
+            <div class="watermark-logo watermark-1">BUG TRACKER</div>
+            <div class="watermark-text watermark-2">E-BUG-AI</div>
+            <div class="watermark-logo watermark-3">DEBUG SYSTEM</div>
+            <div class="watermark-text watermark-4">AI POWERED</div>
+            <div class="watermark-logo watermark-5">BUG TRACKER</div>
+            <div class="watermark-text watermark-6">E-BUG-AI</div>
+            <div class="watermark-logo watermark-7">DEBUG SYSTEM</div>
+            <div class="watermark-bug watermark-8">🐛</div>
+            <div class="watermark-bug watermark-9">🐛</div>
+            <div class="watermark-bug watermark-10">🐛</div>
+        </div>
+
+        <!-- Navigation -->
+        <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
+            <div class="container-fluid">
+                <a class="navbar-brand" href="#"><i class="fas fa-bug me-2"></i>E-Bug-Tracker-AI</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    <ul class="navbar-nav ms-auto">
+                        <li class="nav-item">
+                            <a class="nav-link" href="#"><i class="fas fa-bell text-success"></i></a>
+                        </li>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown">
+                                <i class="fas fa-user me-1 text-primary"></i> <span id="userName">MDRAFI (Admin)</span>
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="#"><i class="fas fa-user me-2"></i>Profile</a></li>
+                                <li><a class="dropdown-item" href="#"><i class="fas fa-cog me-2"></i>Settings</a></li>
+                                <li><hr class="dropdown-divider" /></li>
+                                <li><a class="dropdown-item" href="#" onclick="logout()"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+
+        <div class="container-fluid">
+            <div class="row">
+                <!-- Sidebar -->
+                <div class="col-md-2 sidebar d-none d-md-block">
+                    <ul class="nav flex-column">
+                        <li class="nav-item">
+                            <a class="nav-link active" href="#"><i class="fas fa-tachometer-alt me-2"></i> Dashboard</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" data-bs-toggle="modal" data-bs-target="#bugReportModal"><i class="fas fa-plus-circle me-2"></i> Report Bug</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#"><i class="fas fa-list me-2"></i> All Bugs</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#"><i class="fas fa-chart-pie me-2"></i> Analytics</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#"><i class="fas fa-users me-2"></i> Users</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#"><i class="fas fa-cogs me-2"></i> Settings</a>
+                        </li>
+                        <li class="nav-item mt-4 ai-features-header">
+                            <div class="nav-link">
+                                <small class="text-muted">AI FEATURES</small>
+                            </div>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#"><i class="fas fa-robot me-2"></i> Severity Prediction</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#"><i class="fas fa-copy me-2"></i> Duplicate Detection</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#"><i class="fas fa-user-check me-2"></i> Auto Assignment</a>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Main Content -->
+                <div class="col-md-10 main-content">
+                    <!-- Page Header -->
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <div>
+                            <h1 class="page-title" id="dashboardTitle">Bug Analytics Dashboard</h1>
+                            <p class="page-subtitle" id="dashboardSubtitle">
+                                AI-Powered Bug Tracking & Management System
+                                <span class="badge clean-system-badge ms-2">0 Bugs - System Clean</span>
+                            </p>
+                        </div>
+                        <button class="btn btn-primary btn-lg" data-bs-toggle="modal" data-bs-target="#bugReportModal">
+                            <i class="fas fa-plus me-2"></i> Report New Bug
+                        </button>
+                    </div>
+
+                    <!-- Role-Specific Dashboard Content -->
+                    <div id="roleDashboardContent"></div>
+
+                    <!-- Bootstrap Tabs -->
+                    <ul class="nav nav-tabs" id="dashboardTabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="overview-tab" data-bs-toggle="tab" data-bs-target="#overview" type="button" role="tab" aria-controls="overview" aria-selected="true">
+                                <i class="fas fa-tachometer-alt me-2"></i>Overview
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="analytics-tab" data-bs-toggle="tab" data-bs-target="#analytics" type="button" role="tab" aria-controls="analytics" aria-selected="false">
+                                <i class="fas fa-chart-bar me-2"></i>Analytics
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="bugs-tab" data-bs-toggle="tab" data-bs-target="#bugs" type="button" role="tab" aria-controls="bugs" aria-selected="false">
+                                <i class="fas fa-bug me-2"></i>All Bugs
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="ai-tab" data-bs-toggle="tab" data-bs-target="#ai" type="button" role="tab" aria-controls="ai" aria-selected="false">
+                                <i class="fas fa-robot me-2"></i>AI Insights
+                            </button>
+                        </li>
+                    </ul>
+
+                    <!-- Tab Content -->
+                    <div class="tab-content" id="dashboardTabContent">
+                        <!-- Overview Tab -->
+                        <div class="tab-pane fade show active" id="overview" role="tabpanel" aria-labelledby="overview-tab">
+                            <!-- Stats Cards -->
+                            <div class="row mb-4">
+                                <div class="col-md-3 mb-3">
+                                    <div class="card stat-card stat-card-success">
+                                        <div class="card-body">
+                                            <div class="d-flex justify-content-between">
+                                                <div>
+                                                    <h3 class="card-title text-success" id="highPriorityCount">0</h3>
+                                                    <p class="card-text fw-bold">High Priority</p>
+                                                </div>
+                                                <div class="align-self-center">
+                                                    <i class="fas fa-check-circle fa-3x text-success"></i>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <div class="card stat-card stat-card-success">
+                                        <div class="card-body">
+                                            <div class="d-flex justify-content-between">
+                                                <div>
+                                                    <h3 class="card-title text-success" id="inProgressCount">0</h3>
+                                                    <p class="card-text fw-bold">In Progress</p>
+                                                </div>
+                                                <div class="align-self-center">
+                                                    <i class="fas fa-check-circle fa-3x text-success"></i>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <div class="card stat-card stat-card-success">
+                                        <div class="card-body">
+                                            <div class="d-flex justify-content-between">
+                                                <div>
+                                                    <h3 class="card-title text-success" id="resolvedCount">0</h3>
+                                                    <p class="card-text fw-bold">Resolved</p>
+                                                </div>
+                                                <div class="align-self-center">
+                                                    <i class="fas fa-check-circle fa-3x text-success"></i>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <div class="card stat-card stat-card-success">
+                                        <div class="card-body">
+                                            <div class="d-flex justify-content-between">
+                                                <div>
+                                                    <h3 class="card-title text-success" id="totalBugsCount">0</h3>
+                                                    <p class="card-text fw-bold">Total Bugs</p>
+                                                </div>
+                                                <div class="align-self-center">
+                                                    <i class="fas fa-check-circle fa-3x text-success"></i>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Information Sections -->
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="info-section">
+                                        <h4><i class="fas fa-question-circle me-2 text-primary"></i> What is E-Bug Tracker?</h4>
+                                        <p class="mb-0">E-Bug Tracker is an <strong>AI-powered electronic bug tracking system</strong> that helps software development teams efficiently identify, record, track, and resolve software bugs using intelligent automation and predictive analytics.</p>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="info-section">
+                                        <h4><i class="fas fa-robot me-2 text-warning"></i> How AI Works in This Software</h4>
+                                        <ul class="mb-0">
+                                            <li>Smart severity prediction using machine learning</li>
+                                            <li>Duplicate detection with text similarity algorithms</li>
+                                            <li>Auto-assignment based on team expertise</li>
+                                            <li>Predictive analytics for bug trends</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Analytics Tab -->
+                        <div class="tab-pane fade" id="analytics" role="tabpanel" aria-labelledby="analytics-tab">
+                            <div class="row mb-4">
+                                <div class="col-md-8">
+                                    <div class="chart-container">
+                                        <div class="chart-title"><i class="fas fa-chart-bar me-2 text-success"></i>Bugs Status Overview - Bar Chart</div>
+                                        <canvas id="statusBarChart" height="250"></canvas>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="chart-container">
+                                        <div class="chart-title"><i class="fas fa-chart-pie me-2 text-success"></i>Severity Distribution - Pie Chart</div>
+                                        <canvas id="severityPieChart" height="250"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row mb-4">
+                                <div class="col-md-6">
+                                    <div class="chart-container">
+                                        <div class="chart-title"><i class="fas fa-chart-line me-2 text-success"></i>Bug Trends - Line Chart</div>
+                                        <canvas id="trendLineChart" height="250"></canvas>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="chart-container">
+                                        <div class="chart-title"><i class="fas fa-users me-2 text-success"></i>Assignment Distribution</div>
+                                        <canvas id="assignmentChart" height="250"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- All Bugs Tab -->
+                        <div class="tab-pane fade" id="bugs" role="tabpanel" aria-labelledby="bugs-tab">
+                            <div class="chart-container">
+                                <div class="chart-title">
+                                    <i class="fas fa-list me-2 text-success"></i>All Bugs
+                                    <span class="badge clean-system-badge ms-2" id="allBugsCount">0 Bugs</span>
+                                </div>
+                                <div class="zero-bugs-state" id="zeroBugsState">
+                                    <div class="zero-bugs-icon"><i class="fas fa-check-circle"></i></div>
+                                    <h4 class="text-success">No Active Bugs Found</h4>
+                                    <p class="text-muted">Your system is currently running without any reported bugs. Excellent work!</p>
+                                    <button class="btn btn-primary mt-2" data-bs-toggle="modal" data-bs-target="#bugReportModal">
+                                        <i class="fas fa-plus me-2"></i>Report First Bug
+                                    </button>
+                                </div>
+                                <div class="list-group" id="allBugsList" style="display: none;"></div>
+                            </div>
+                        </div>
+
+                        <!-- AI Insights Tab -->
+                        <div class="tab-pane fade" id="ai" role="tabpanel" aria-labelledby="ai-tab">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="info-section">
+                                        <h4><i class="fas fa-brain me-2 text-warning"></i> AI Predictions</h4>
+                                        <div class="ai-prediction">
+                                            <h6><i class="fas fa-robot me-2"></i>Current System Health</h6>
+                                            <div class="d-flex justify-content-between align-items-center">
+                                                <div>
+                                                    <span class="priority-indicator priority-low"></span>
+                                                    <strong>No Active Bugs Detected</strong>
+                                                </div>
+                                                <span class="ai-confidence">Status: Clean</span>
+                                            </div>
+                                            <small class="d-block mt-2">Your system currently has 0 active bugs. Great job maintaining code quality!</small>
+                                        </div>
+                                        <ul class="mt-3">
+                                            <li><strong>Next Potential Issue:</strong> None predicted</li>
+                                            <li><strong>Recommended Action:</strong> Continue current development practices</li>
+                                            <li><strong>Team Performance:</strong> Optimal</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="info-section">
+                                        <h4><i class="fas fa-chart-line me-2 text-primary"></i> AI Learning Progress</h4>
+                                        <div class="progress mb-3" style="height: 20px;">
+                                            <div class="progress-bar bg-success" role="progressbar" style="width: 85%;" aria-valuenow="85" aria-valuemin="0" aria-valuemax="100">85% Trained</div>
+                                        </div>
+                                        <p class="mb-2"><strong>Pattern Recognition:</strong> 92% accuracy</p>
+                                        <p class="mb-2"><strong>Severity Prediction:</strong> 87% accuracy</p>
+                                        <p class="mb-0"><strong>Duplicate Detection:</strong> 95% accuracy</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="container-fluid">
+                <div class="row">
+                    <div class="col-md-12 text-center">
+                        <p class="mb-0">
+                            © 2025 E-Bug-Tracker-AI. Developed by <strong>MDRAFI</strong> |
+                            <a href="https://github.com/shaikmohammadrafi77" class="text-white text-decoration-none" target="_blank">
+                                <i class="fab fa-github me-1"></i>GitHub
+                            </a> |
+                            <a href="https://www.linkedin.com/in/shaik-mohammad-rafi-42a86227a" class="text-white text-decoration-none" target="_blank">
+                                <i class="fab fa-linkedin me-1"></i>LinkedIn
+                            </a> |
+                            Contact: rafi630297@gmail.com
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // User management
+        let currentUser = null;
+        const users = {
+            'admin@example.com': { password: 'admin123', role: 'admin', name: 'MDRAFI (Admin)' },
+            'tester@example.com': { password: 'tester123', role: 'tester', name: 'John Tester' },
+            'developer@example.com': { password: 'dev123', role: 'developer', name: 'Sarah Developer' },
+        };
+
+        // Bug storage
+        let bugs = [];
+
+        // Role-specific dashboard templates
+        const roleTemplates = {
+            admin: `
+                <div class="row mb-4">
+                    <div class="col-md-12">
+                        <div class="chart-container">
+                            <div class="chart-title">
+                                <i class="fas fa-crown me-2 text-warning"></i>Administrator Controls
+                            </div>
+                            <div class="row">
+                                <div class="col-md-4 mb-3">
+                                    <div class="card stat-card" style="border-left: 4px solid #9b59b6;">
+                                        <div class="card-body">
+                                            <div class="d-flex justify-content-between">
+                                                <div>
+                                                    <h3 class="card-title text-purple">12</h3>
+                                                    <p class="card-text fw-bold">Total Users</p>
+                                                </div>
+                                                <div class="align-self-center">
+                                                    <i class="fas fa-users fa-2x text-purple"></i>
+                                                </div>
+                                            </div>
+                                            <button class="btn btn-sm btn-outline-purple mt-2 w-100">Manage Users</button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <div class="card stat-card" style="border-left: 4px solid #e74c3c;">
+                                        <div class="card-body">
+                                            <div class="d-flex justify-content-between">
+                                                <div>
+                                                    <h3 class="card-title text-danger">98%</h3>
+                                                    <p class="card-text fw-bold">System Health</p>
+                                                </div>
+                                                <div class="align-self-center">
+                                                    <i class="fas fa-heartbeat fa-2x text-danger"></i>
+                                                </div>
+                                            </div>
+                                            <button class="btn btn-sm btn-outline-danger mt-2 w-100">View Reports</button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <div class="card stat-card" style="border-left: 4px solid #3498db;">
+                                        <div class="card-body">
+                                            <div class="d-flex justify-content-between">
+                                                <div>
+                                                    <h3 class="card-title text-primary">92%</h3>
+                                                    <p class="card-text fw-bold">AI Training</p>
+                                                </div>
+                                                <div class="align-self-center">
+                                                    <i class="fas fa-robot fa-2x text-primary"></i>
+                                                </div>
+                                            </div>
+                                            <button class="btn btn-sm btn-outline-primary mt-2 w-100">Configure AI</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `,
+            tester: `
+                <div class="row mb-4">
+                    <div class="col-md-12">
+                        <div class="chart-container">
+                            <div class="chart-title">
+                                <i class="fas fa-vial me-2 text-success"></i>Tester Workspace
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <div class="card stat-card" style="border-left: 4px solid #2ecc71;">
+                                        <div class="card-body">
+                                            <div class="d-flex justify-content-between">
+                                                <div>
+                                                    <h3 class="card-title text-success">47</h3>
+                                                    <p class="card-text fw-bold">Tests Today</p>
+                                                </div>
+                                                <div class="align-self-center">
+                                                    <i class="fas fa-play-circle fa-2x text-success"></i>
+                                                </div>
+                                            </div>
+                                            <button class="btn btn-sm btn-outline-success mt-2 w-100">Run Test Suite</button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <div class="card stat-card" style="border-left: 4px solid #f39c12;">
+                                        <div class="card-body">
+                                            <div class="d-flex justify-content-between">
+                                                <div>
+                                                    <h3 class="card-title text-warning">8</h3>
+                                                    <p class="card-text fw-bold">Bugs Found</p>
+                                                </div>
+                                                <div class="align-self-center">
+                                                    <i class="fas fa-bug fa-2x text-warning"></i>
+                                                </div>
+                                            </div>
+                                            <button class="btn btn-sm btn-outline-warning mt-2 w-100" data-bs-toggle="modal" data-bs-target="#bugReportModal">Report Bug</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mt-3">
+                                <h6><i class="fas fa-list-check me-2"></i>Quick Actions</h6>
+                                <div class="d-grid gap-2 d-md-flex">
+                                    <button class="btn btn-outline-primary btn-sm">Test Cases</button>
+                                    <button class="btn btn-outline-info btn-sm">Test Plans</button>
+                                    <button class="btn btn-outline-warning btn-sm">Bug Queue</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `,
+            developer: `
+                <div class="row mb-4">
+                    <div class="col-md-12">
+                        <div class="chart-container">
+                            <div class="chart-title">
+                                <i class="fas fa-code me-2 text-info"></i>Developer Dashboard
+                            </div>
+                            <div class="row">
+                                <div class="col-md-4 mb-3">
+                                    <div class="card stat-card" style="border-left: 4px solid #3498db;">
+                                        <div class="card-body">
+                                            <div class="d-flex justify-content-between">
+                                                <div>
+                                                    <h3 class="card-title text-info">5</h3>
+                                                    <p class="card-text fw-bold">Assigned Bugs</p>
+                                                </div>
+                                                <div class="align-self-center">
+                                                    <i class="fas fa-tasks fa-2x text-info"></i>
+                                                </div>
+                                            </div>
+                                            <button class="btn btn-sm btn-outline-info mt-2 w-100">View My Tasks</button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <div class="card stat-card" style="border-left: 4px solid #9b59b6;">
+                                        <div class="card-body">
+                                            <div class="d-flex justify-content-between">
+                                                <div>
+                                                    <h3 class="card-title text-purple">3</h3>
+                                                    <p class="card-text fw-bold">Resolved Today</p>
+                                                </div>
+                                                <div class="align-self-center">
+                                                    <i class="fas fa-check-circle fa-2x text-purple"></i>
+                                                </div>
+                                            </div>
+                                            <button class="btn btn-sm btn-outline-purple mt-2 w-100">Submit Fix</button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <div class="card stat-card" style="border-left: 4px solid #e67e22;">
+                                        <div class="card-body">
+                                            <div class="d-flex justify-content-between">
+                                                <div>
+                                                    <h3 class="card-title text-orange">2</h3>
+                                                    <p class="card-text fw-bold">Code Reviews</p>
+                                                </div>
+                                                <div class="align-self-center">
+                                                    <i class="fas fa-eye fa-2x text-orange"></i>
+                                                </div>
+                                            </div>
+                                            <button class="btn btn-sm btn-outline-orange mt-2 w-100">Review Code</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mt-3">
+                                <h6><i class="fas fa-rocket me-2"></i>Development Tools</h6>
+                                <div class="d-grid gap-2 d-md-flex">
+                                    <button class="btn btn-outline-success btn-sm">Pull Requests</button>
+                                    <button class="btn btn-outline-dark btn-sm">API Docs</button>
+                                    <button class="btn btn-outline-secondary btn-sm">Logs</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `,
+        };
+
+        // Splash Screen Functionality
+        document.addEventListener('DOMContentLoaded', function () {
+            // Show splash screen for 3 seconds
+            setTimeout(function () {
+                const splashScreen = document.getElementById('splash-screen');
+                splashScreen.style.opacity = '0';
+                setTimeout(function () {
+                    splashScreen.style.display = 'none';
+                    showLoginScreen();
+                }, 1000);
+            }, 3000);
+
+            // Login form submission
+            document.getElementById('loginForm').addEventListener('submit', function (e) {
+                e.preventDefault();
+                handleLogin();
+            });
+
+            // Bug report form submission
+            document.getElementById('submitBugReport').addEventListener('click', function () {
+                const form = document.getElementById('bugReportForm');
+                if (form.checkValidity()) {
+                    submitBugReport();
+                } else {
+                    form.reportValidity();
+                }
+            });
+
+            // Simulate AI prediction based on title input
+            document.getElementById('bugTitle').addEventListener('input', function () {
+                const title = this.value.toLowerCase();
+                const aiPrediction = document.querySelector('.ai-prediction');
+
+                if (title.includes('crash') || title.includes('error') || title.includes('fail')) {
+                    aiPrediction.innerHTML = `
+                        <h6><i class="fas fa-robot me-2"></i>AI Prediction</h6>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <span class="priority-indicator priority-high"></span>
+                                <strong>Predicted Severity: High</strong>
+                            </div>
+                            <span class="ai-confidence">Confidence: 87%</span>
+                        </div>
+                        <small class="d-block mt-2">Based on similar bug reports, this issue appears to be high severity and might require immediate attention.</small>
+                    `;
+                } else if (title.includes('slow') || title.includes('performance')) {
+                    aiPrediction.innerHTML = `
+                        <h6><i class="fas fa-robot me-2"></i>AI Prediction</h6>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <span class="priority-indicator priority-medium"></span>
+                                <strong>Predicted Severity: Medium</strong>
+                            </div>
+                            <span class="ai-confidence">Confidence: 76%</span>
+                        </div>
+                        <small class="d-block mt-2">This appears to be a performance issue that should be addressed in the next development cycle.</small>
+                    `;
+                } else if (title.length > 10) {
+                    aiPrediction.innerHTML = `
+                        <h6><i class="fas fa-robot me-2"></i>AI Prediction</h6>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <span class="priority-indicator priority-low"></span>
+                                <strong>Predicted Severity: Low</strong>
+                            </div>
+                            <span class="ai-confidence">Confidence: 65%</span>
+                        </div>
+                        <small class="d-block mt-2">This appears to be a minor issue based on the description provided.</small>
+                    `;
+                } else {
+                    aiPrediction.innerHTML = `
+                        <h6><i class="fas fa-robot me-2"></i>AI Prediction</h6>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <span class="priority-indicator priority-low"></span>
+                                <strong>No Active Bugs Detected</strong>
+                            </div>
+                            <span class="ai-confidence">Status: Clean</span>
+                        </div>
+                        <small class="d-block mt-2">Your system currently has 0 active bugs. Great job maintaining code quality!</small>
+                    `;
+                }
+            });
+        });
+
+        function showLoginScreen() {
+            document.getElementById('login-screen').style.display = 'block';
+        }
+
+        function handleLogin() {
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+            const role = document.getElementById('role').value;
+            const messagesDiv = document.getElementById('login-messages');
+
+            messagesDiv.innerHTML = '';
+
+            if (!users[email]) {
+                users[email] = { password: password, role: role, name: `New ${role.charAt(0).toUpperCase() + role.slice(1)}` };
+                showMessage('Registration successful! Welcome to E-Bug-Tracker-AI.', 'success');
+                setTimeout(() => {
+                    loginUser(email, role);
+                }, 1500);
+            } else {
+                if (users[email].password === password && users[email].role === role) {
+                    loginUser(email, role);
+                } else {
+                    showMessage('Invalid credentials or role mismatch!', 'error');
+                }
+            }
+        }
+
+        function loginUser(email, role) {
+            currentUser = users[email];
+
+            // Hide login screen
+            document.getElementById('login-screen').style.display = 'none';
+
+            // Update user interface based on role
+            document.getElementById('userName').textContent = currentUser.name;
+            document.getElementById('dashboardTitle').textContent = `${role.charAt(0).toUpperCase() + role.slice(1)} Dashboard`;
+            document.getElementById('dashboardSubtitle').innerHTML = `AI-Powered Bug Tracking & Management System <span class="badge ${bugs.length === 0 ? 'clean-system-badge' : 'bg-warning'} ms-2">${bugs.length} Bugs - System ${bugs.length === 0 ? 'Clean' : 'Active'}</span>`;
+
+            // Show main dashboard
+            document.querySelector('.main-content-area').style.display = 'block';
+
+            // Initialize role-specific dashboard
+            updateRoleBasedDashboard(role);
+
+            // Update sidebar based on role
+            updateSidebarForRole(role);
+
+            // Initialize charts
+            initializeCharts();
+
+            // Update visible counters
+            updateStatsCounters();
+
+            // Update bug display
+            updateBugDisplay();
+        }
+
+        function logout() {
+            currentUser = null;
+            document.querySelector('.main-content-area').style.display = 'none';
+            document.getElementById('login-screen').style.display = 'block';
+            document.getElementById('loginForm').reset();
+        }
+
+        function showMessage(message, type) {
+            const messagesDiv = document.getElementById('login-messages');
+            const alertClass = type === 'error' ? 'alert-danger' : 'alert-success';
+            messagesDiv.innerHTML = `
+                <div class="alert ${alertClass} alert-dismissible fade show" role="alert">
+                    ${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            `;
+        }
+
+        function submitBugReport() {
+            if (!currentUser) {
+                alert('Please log in first.');
+                return;
+            }
+
+            const title = document.getElementById('bugTitle').value;
+            const severity = document.getElementById('bugSeverity').value;
+            const description = document.getElementById('bugDescription').value;
+            const component = document.getElementById('bugComponent').value;
+            const assignee = document.getElementById('bugAssignee').value || 'Auto-assigned';
+
+            const newBug = {
+                id: Date.now(),
+                title: title,
+                severity: severity,
+                description: description,
+                component: component,
+                assignee: assignee,
+                status: 'open',
+                reporter: currentUser.name,
+                date: new Date().toLocaleDateString(),
+                timestamp: new Date(),
+            };
+
+            bugs.push(newBug);
+
+            alert('Bug report submitted successfully!');
+
+            const modalEl = document.getElementById('bugReportModal');
+            const modal = bootstrap.Modal.getInstance(modalEl) || new bootstrap.Modal(modalEl);
+            modal.hide();
+
+            document.getElementById('bugReportForm').reset();
+
+            updateDashboardWithBug();
+        }
+
+        function updateDashboardWithBug() {
+            // Update badge
+            document.getElementById('dashboardSubtitle').innerHTML = `AI-Powered Bug Tracking & Management System <span class="badge ${bugs.length === 0 ? 'clean-system-badge' : 'bg-warning'} ms-2">${bugs.length} Bugs - System ${bugs.length === 0 ? 'Clean' : 'Active'}</span>`;
+
+            // Update bug display
+            updateBugDisplay();
+
+            // Update stats counters
+            updateStatsCounters();
+
+            // Update charts
+            initializeCharts();
+        }
+
+        function updateStatsCounters() {
+            const total = bugs.length;
+            const inProgress = bugs.filter((b) => b.status === 'in_progress').length;
+            const resolved = bugs.filter((b) => b.status === 'resolved').length;
+            const highPriority = bugs.filter((b) => ['high', 'critical'].includes(b.severity)).length;
+
+            const elHigh = document.getElementById('highPriorityCount');
+            const elInProgress = document.getElementById('inProgressCount');
+            const elResolved = document.getElementById('resolvedCount');
+            const elTotal = document.getElementById('totalBugsCount');
+
+            if (elHigh) elHigh.textContent = String(highPriority);
+            if (elInProgress) elInProgress.textContent = String(inProgress);
+            if (elResolved) elResolved.textContent = String(resolved);
+            if (elTotal) elTotal.textContent = String(total);
+        }
+
+        function updateBugDisplay() {
+            const allBugsList = document.getElementById('allBugsList');
+            const zeroBugsState = document.getElementById('zeroBugsState');
+            const allBugsCount = document.getElementById('allBugsCount');
+
+            if (allBugsCount) allBugsCount.textContent = `${bugs.length} Bugs`;
+
+            if (bugs.length === 0) {
+                if (zeroBugsState) zeroBugsState.style.display = 'block';
+                if (allBugsList) allBugsList.style.display = 'none';
+            } else {
+                if (zeroBugsState) zeroBugsState.style.display = 'none';
+                if (allBugsList) {
+                    allBugsList.style.display = 'block';
+                    allBugsList.innerHTML = '';
+
+                    bugs.forEach((bug) => {
+                        const severityColors = {
+                            critical: 'danger',
+                            high: 'danger',
+                            medium: 'warning',
+                            low: 'success',
+                        };
+
+                        const bugItem = document.createElement('div');
+                        bugItem.className = `list-group-item bug-list-item ${bug.severity} d-flex justify-content-between align-items-center`;
+                        bugItem.innerHTML = `
+                            <div>
+                                <h6 class="mb-1">${bug.title}</h6>
+                                <p class="mb-1 text-muted">${bug.description.substring(0, 100)}${bug.description.length > 100 ? '...' : ''}</p>
+                                <small class="text-muted">Reported by ${bug.reporter} on ${bug.date} | ${bug.component}</small>
+                            </div>
+                            <div class="text-end">
+                                <span class="badge bg-${severityColors[bug.severity]} me-2">${bug.severity.toUpperCase()}</span>
+                                <span class="badge bg-primary">${bug.status.toUpperCase()}</span>
+                                <div class="mt-2">
+                                    <small class="text-muted">Assigned to: ${bug.assignee}</small>
+                                </div>
+                            </div>
+                        `;
+                        allBugsList.appendChild(bugItem);
+                    });
+                }
+            }
+        }
+
+        function updateRoleBasedDashboard(role) {
+            const roleDashboardContent = document.getElementById('roleDashboardContent');
+            if (roleDashboardContent && roleTemplates[role]) {
+                roleDashboardContent.innerHTML = roleTemplates[role];
+            }
+        }
+
+        function updateSidebarForRole(role) {
+            const menu = document.querySelector('.sidebar ul.nav.flex-column');
+            if (!menu) return;
+
+            // Remove existing role-specific items
+            menu.querySelectorAll('.role-specific').forEach((item) => item.remove());
+
+            const roleSpecificHTML = getRoleSpecificSidebarItems(role);
+            if (!roleSpecificHTML) return;
+
+            // Find the AI FEATURES header li and insert after it; fallback to end of menu
+            const aiHeaderLi = menu.querySelector('li.ai-features-header') || Array.from(menu.children).find((li) => li.querySelector('small.text-muted')?.textContent?.trim() === 'AI FEATURES');
+            if (aiHeaderLi) {
+                aiHeaderLi.insertAdjacentHTML('afterend', roleSpecificHTML);
+            } else {
+                menu.insertAdjacentHTML('beforeend', roleSpecificHTML);
+            }
+        }
+
+        function getRoleSpecificSidebarItems(role) {
+            const roleItems = {
+                admin: `
+                    <li class="nav-item role-specific">
+                        <a class="nav-link" href="#"><i class="fas fa-users-cog me-2"></i> User Management</a>
+                    </li>
+                    <li class="nav-item role-specific">
+                        <a class="nav-link" href="#"><i class="fas fa-server me-2"></i> System Settings</a>
+                    </li>
+                    <li class="nav-item role-specific">
+                        <a class="nav-link" href="#"><i class="fas fa-chart-network me-2"></i> Analytics</a>
+                    </li>
+                `,
+                tester: `
+                    <li class="nav-item role-specific">
+                        <a class="nav-link" href="#"><i class="fas fa-vial me-2"></i> Test Cases</a>
+                    </li>
+                    <li class="nav-item role-specific">
+                        <a class="nav-link" href="#"><i class="fas fa-clipboard-list me-2"></i> Test Plans</a>
+                    </li>
+                    <li class="nav-item role-specific">
+                        <a class="nav-link" href="#"><i class="fas fa-bug me-2"></i> My Bug Reports</a>
+                    </li>
+                `,
+                developer: `
+                    <li class="nav-item role-specific">
+                        <a class="nav-link" href="#"><i class="fas fa-tasks me-2"></i> Assigned Bugs</a>
+                    </li>
+                    <li class="nav-item role-specific">
+                        <a class="nav-link" href="#"><i class="fas fa-code-branch me-2"></i> Pull Requests</a>
+                    </li>
+                    <li class="nav-item role-specific">
+                        <a class="nav-link" href="#"><i class="fas fa-clock me-2"></i> Time Tracking</a>
+                    </li>
+                `,
+            };
+            return roleItems[role] || '';
+        }
+
+        function initializeCharts() {
+            // Hook for initializing Chart.js if desired
+            console.log('Charts initialized with', bugs.length, 'bugs');
+        }
+    </script>
+</body>
+</html>
