@@ -1,0 +1,42 @@
+.login {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-6);
+  min-height: 100vh;
+  align-content: center;
+  padding: var(--space-8) var(--space-4);
+}
+
+.login .panel {
+  background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: var(--radius-md);
+  padding: var(--space-8);
+  box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+}
+
+.login h1 { margin: 0 0 var(--space-2); font-size: 22px; }
+.login p { margin: 0 0 var(--space-6); color: var(--color-muted); }
+
+.input {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 8px;
+  border: 1px solid rgba(255,255,255,0.08);
+  background: rgba(255,255,255,0.02);
+  color: var(--color-text);
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 16px;
+  border-radius: 8px;
+  border: 1px solid rgba(255,255,255,0.08);
+  background: var(--color-primary);
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+}
+.button:disabled { opacity: 0.7; cursor: not-allowed; }
