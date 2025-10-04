@@ -1,0 +1,25 @@
+@import url('./utilities/variables.css');
+@import url('./utilities/animations.css');
+@import url('./components/splash-screen.css');
+@import url('./components/login.css');
+@import url('./components/dashboard.css');
+@import url('./components/sidebar.css');
+@import url('./components/modal.css');
+
+* { box-sizing: border-box; }
+html, body, #app { height: 100%; }
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  color: var(--color-text);
+  background-color: var(--color-background);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+a { color: var(--color-primary); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+.container { max-width: var(--container-width); margin: 0 auto; padding: 0 var(--space-4); }
+
+.hidden { display: none !important; }
